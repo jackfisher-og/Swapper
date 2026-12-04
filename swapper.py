@@ -18,13 +18,10 @@ SUPPORTED_FORMATS = {
 MENU_FORMATS = ["PNG", "JPG", "WEBP", "BMP", "GIF", "ICO", "SVG"]
 
 def get_executable_command(fmt):
-    """Returns the exact command Windows should run when a menu item is clicked."""
     if getattr(sys, "frozen", False):
-        # Running as a compiled PyInstaller .exe
         exe_path = sys.executable
         return f'"{exe_path}" "%1" "{fmt.lower()}"'
     else:
-        # Running as a standard .py script
         python_exe = sys.executable.replace("python.exe", "pythonw.exe")
         if not os.path.exists(python_exe):
             python_exe = sys.executable
@@ -32,14 +29,12 @@ def get_executable_command(fmt):
         return f'"{python_exe}" "{script_path}" "%1" "{fmt.lower()}"'
 
 def get_log_path():
-    """Saves error logs in the user's AppData folder (Program Files is read-only)."""
     app_data = os.getenv("LOCALAPPDATA") or os.path.expanduser("~")
     log_dir = os.path.join(app_data, "QuickImageConverter")
     os.makedirs(log_dir, exist_ok=True)
     return os.path.join(log_dir, "convert_error.log")
 
 def convert_to_svg(img, output_path):
-    """Wraps the raster image cleanly inside a valid SVG file."""
     width, height = img.size
     buffered = BytesIO()
     img.save(buffered, format="PNG")
@@ -55,7 +50,6 @@ def convert_to_svg(img, output_path):
         f.write(svg_content)
 
 def convert_image(file_path, target_ext):
-    """Converts the image safely without corrupting transparency or color modes."""
     target_ext = target_ext.lower()
     if not target_ext.startswith("."):
         target_ext = "." + target_ext
@@ -93,7 +87,6 @@ def convert_image(file_path, target_ext):
             f.write(f"Failed to convert {file_path} to {target_ext}: {e}\n")
 
 def manage_registry(action="add"):
-    """Adds or removes the cascading right-click menu in HKEY_CURRENT_USER."""
     for ext in SUPPORTED_FORMATS.keys():
         base_key_path = rf"Software\Classes\SystemFileAssociations\{ext}\shell\PyImageConvert"
         
