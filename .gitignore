@@ -1,0 +1,5 @@
+build/
+dist/
+Output/
+swapper.iss
+swapper.spec
